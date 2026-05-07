@@ -1,16 +1,19 @@
-from src.fuzzy_classifier import FuzzyClassifier
+from src.runner import Runner
 from sklearn import datasets
 from sklearn.preprocessing import MinMaxScaler
+import pandas as pd
 
-iris = datasets.load_iris()
-y = iris.target
-x = iris.data
+RUN_TIMES = 10
 
 scaler = MinMaxScaler()
-scaler.fit(x)
-x = scaler.transform(x)
+iris = datasets.load_iris()
 
-fuzzy_classifier = FuzzyClassifier()
-W = [0.5, 0.5, 0.5, 0.5]
-result = fuzzy_classifier.predict(W, x, y)
-print(result, 'oi')
+x = scaler.fit_transform(iris.data)
+y = iris.target
+
+runner = Runner(x, y, RUN_TIMES)
+runner.run()
+
+result_dataframe = pd.DataFrame([runner.get_dataframe_row()])
+
+print(result_dataframe)
