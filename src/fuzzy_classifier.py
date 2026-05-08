@@ -1,6 +1,10 @@
 from typing import List, Tuple
 import skfuzzy as fuzz
 import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.metrics import confusion_matrix
+import pandas as pd
+import seaborn as sns
 
 class FuzzyClassifier:
     def __init__(self):
@@ -13,10 +17,20 @@ class FuzzyClassifier:
 
         return self.compute_accuracy(setosa, versicolor, virginica, y)
 
+    def predict_classes(self, W: np.ndarray, x: np.ndarray) -> np.ndarray:
+        membership_functions = self.membership_functions(W)
+        membership_degrees = self.calculate_membership_degrees(W, x, membership_functions)
+        setosa, versicolor, virginica = self.apply_fuzzy_rules(membership_degrees)
+
+        # O maior grau de pertinência determina a classe prevista
+        y_pred = np.argmax([setosa, versicolor, virginica], axis=0)
+
+        return y_pred
+
     def compute_accuracy(self, setosa: np.ndarray, versicolor: np.ndarray, virginica: np.ndarray, y: np.ndarray) -> float:
         # O maior grau de pertinência determina a classe prevista
-        y_ = np.argmax([setosa, versicolor, virginica], axis=0)
-        results: np.ndarray = y == y_
+        y_pred = np.argmax([setosa, versicolor, virginica], axis=0)
+        results: np.ndarray = y == y_pred
 
         return results.mean()
 
@@ -120,3 +134,54 @@ class FuzzyClassifier:
             (x3_short, x3_middle, x3_long),
             (x4_short, x4_middle, x4_long),
         ]
+
+    def plot_membership_functions(self, W: np.ndarray, filename: str) -> None:
+        membership_functions = self.membership_functions(W)
+
+        x1_short, x1_middle, x1_long = membership_functions[0]
+        x2_short, x2_middle, x2_long = membership_functions[1]
+        x3_short, x3_middle, x3_long = membership_functions[2]
+        x4_short, x4_middle, x4_long = membership_functions[3]
+
+        plt.figure(figsize=(6, 15))
+        fig, (ax0, ax1, ax2, ax3) = plt.subplots(nrows=4, figsize=(6, 15))
+
+        ax0.plot(self.universe, x1_short, 'b', linewidth=1.5, label='short')
+        ax0.plot(self.universe, x1_middle, 'g', linewidth=1.5, label='middle')
+        ax0.plot(self.universe, x1_long, 'r', linewidth=1.5, label='long')
+        ax0.set_title('Sepal length - x1')
+        ax0.legend()
+
+        ax1.plot(self.universe, x2_short, 'b', linewidth=1.5, label='short')
+        ax1.plot(self.universe, x2_middle, 'g', linewidth=1.5, label='middle')
+        ax1.plot(self.universe, x2_long, 'r', linewidth=1.5, label='long')
+        ax1.set_title('Sepal width - x2')
+        ax1.legend()
+
+        ax2.plot(self.universe, x3_short, 'b', linewidth=1.5, label='short')
+        ax2.plot(self.universe, x3_middle, 'g', linewidth=1.5, label='middle')
+        ax2.plot(self.universe, x3_long, 'r', linewidth=1.5, label='long')
+        ax2.set_title('Petal length - x3')
+        ax2.legend()
+
+        ax3.plot(self.universe, x4_short, 'b', linewidth=1.5, label='short')
+        ax3.plot(self.universe, x4_middle, 'g', linewidth=1.5, label='middle')
+        ax3.plot(self.universe, x4_long, 'r', linewidth=1.5, label='long')
+        ax3.set_title('Petal width - x4')
+        ax3.legend()
+
+        plt.tight_layout()
+        plt.savefig(filename, format='png')
+
+    def plot_confusion_matrix(self, y: np.ndarray, y_pred: np.ndarray, filename: str) -> None:
+        plt.figure(figsize=(8, 6))
+        fig1, ax4 = plt.subplots()
+
+        conf_mat = confusion_matrix(y, y_pred)
+        df_cm = pd.DataFrame(conf_mat, index=['Setosa', 'Versicolor', 'Virginica'], columns=['Setosa', 'Versicolor', 'Virginica'])
+
+        sns.heatmap(df_cm, annot=True)
+        plt.ylabel('True label')
+        plt.xlabel('Predicted label')
+        plt.tight_layout()
+        plt.savefig(filename, format='png')
