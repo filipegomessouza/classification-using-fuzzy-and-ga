@@ -10,10 +10,7 @@ class GeneticAlgorithm(RCGA):
     MUTATION_STD = 0.1
 
     def __init__(self, x: np.ndarray, y: np.ndarray):
-        self.x = x
-        self.y = y
-
-        self.fuzzy_classifier = FuzzyClassifier()
+        self.fuzzy_classifier = FuzzyClassifier(x, y)
 
         lower_bounds: np.ndarray = x.min(axis=0)
         upper_bounds: np.ndarray = x.max(axis=0)
@@ -37,7 +34,7 @@ class GeneticAlgorithm(RCGA):
         return self.best_x, -self.best_y
 
     def fitness(self, individual: np.ndarray) -> float:
-        return -self.fuzzy_classifier.predict(individual, self.x, self.y)
+        return -self.fuzzy_classifier.predict(individual)
 
     def gaussian_mutation(self):
         for i in range(self.size_pop):

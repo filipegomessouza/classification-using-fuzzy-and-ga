@@ -49,5 +49,5 @@ class Runner:
 
         best_genetic_algorithm = self._genetic_algorithms[self._best_idx]
         best_solution = self._best_solutions[self._best_idx]
-        y_pred = best_genetic_algorithm.fuzzy_classifier.predict_classes(best_solution, self.x)
-        best_genetic_algorithm.fuzzy_classifier.plot_confusion_matrix(self.y, y_pred, filename)
+        y_pred = best_genetic_algorithm.fuzzy_classifier.predict_classes(best_solution)
+        best_genetic_algorithm.fuzzy_classifier.plot_confusion_matrix(y_pred, filename)

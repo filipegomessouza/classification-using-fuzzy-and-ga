@@ -7,19 +7,19 @@ import pandas as pd
 import seaborn as sns
 
 class FuzzyClassifier:
-    def __init__(self):
+    def __init__(self, x: np.ndarray, y: np.ndarray) -> None:
         self.universe = np.arange(0, 1.01, 0.01)
+        self.x = x
+        self.y = y
 
-    def predict(self, W: np.ndarray, x: np.ndarray, y: np.ndarray) -> float:
+    def predict(self, W: np.ndarray) -> float:
+        y_pred = self.predict_classes(W)
+
+        return self.compute_accuracy(y_pred)
+
+    def predict_classes(self, W: np.ndarray) -> np.ndarray:
         membership_functions = self.membership_functions(W)
-        membership_degrees = self.calculate_membership_degrees(W, x, membership_functions)
-        setosa, versicolor, virginica = self.apply_fuzzy_rules(membership_degrees)
-
-        return self.compute_accuracy(setosa, versicolor, virginica, y)
-
-    def predict_classes(self, W: np.ndarray, x: np.ndarray) -> np.ndarray:
-        membership_functions = self.membership_functions(W)
-        membership_degrees = self.calculate_membership_degrees(W, x, membership_functions)
+        membership_degrees = self.calculate_membership_degrees(membership_functions)
         setosa, versicolor, virginica = self.apply_fuzzy_rules(membership_degrees)
 
         # O maior grau de pertinência determina a classe prevista
@@ -27,10 +27,8 @@ class FuzzyClassifier:
 
         return y_pred
 
-    def compute_accuracy(self, setosa: np.ndarray, versicolor: np.ndarray, virginica: np.ndarray, y: np.ndarray) -> float:
-        # O maior grau de pertinência determina a classe prevista
-        y_pred = np.argmax([setosa, versicolor, virginica], axis=0)
-        results: np.ndarray = y == y_pred
+    def compute_accuracy(self, y_pred: np.ndarray) -> float:
+        results: np.ndarray = self.y == y_pred
 
         return results.mean()
 
@@ -78,28 +76,28 @@ class FuzzyClassifier:
 
         return setosa, versicolor, virginica
 
-    def calculate_membership_degrees(self, W: np.ndarray, x: np.ndarray, membership_functions: List[Tuple[np.ndarray, np.ndarray, np.ndarray]]) -> list:
+    def calculate_membership_degrees(self, membership_functions: List[Tuple[np.ndarray, np.ndarray, np.ndarray]]) -> list:
         x1_short, x1_middle, x1_long = membership_functions[0]
         x2_short, x2_middle, x2_long = membership_functions[1]
         x3_short, x3_middle, x3_long = membership_functions[2]
         x4_short, x4_middle, x4_long = membership_functions[3]
 
         # Cálculo do grau de pertinência dos inputs para cada função de pertinência
-        x1_short_x = fuzz.interp_membership(self.universe, x1_short, x[:, 0])
-        x1_middle_x = fuzz.interp_membership(self.universe, x1_middle, x[:, 0])
-        x1_long_x = fuzz.interp_membership(self.universe, x1_long, x[:, 0])
+        x1_short_x = fuzz.interp_membership(self.universe, x1_short, self.x[:, 0])
+        x1_middle_x = fuzz.interp_membership(self.universe, x1_middle, self.x[:, 0])
+        x1_long_x = fuzz.interp_membership(self.universe, x1_long, self.x[:, 0])
 
-        x2_short_x = fuzz.interp_membership(self.universe, x2_short, x[:, 1])
-        x2_middle_x = fuzz.interp_membership(self.universe, x2_middle, x[:, 1])
-        x2_long_x = fuzz.interp_membership(self.universe, x2_long, x[:, 1])
+        x2_short_x = fuzz.interp_membership(self.universe, x2_short, self.x[:, 1])
+        x2_middle_x = fuzz.interp_membership(self.universe, x2_middle, self.x[:, 1])
+        x2_long_x = fuzz.interp_membership(self.universe, x2_long, self.x[:, 1])
 
-        x3_short_x = fuzz.interp_membership(self.universe, x3_short, x[:, 2])
-        x3_middle_x = fuzz.interp_membership(self.universe, x3_middle, x[:, 2])
-        x3_long_x = fuzz.interp_membership(self.universe, x3_long, x[:, 2])
+        x3_short_x = fuzz.interp_membership(self.universe, x3_short, self.x[:, 2])
+        x3_middle_x = fuzz.interp_membership(self.universe, x3_middle, self.x[:, 2])
+        x3_long_x = fuzz.interp_membership(self.universe, x3_long, self.x[:, 2])
 
-        x4_short_x = fuzz.interp_membership(self.universe, x4_short, x[:, 3])
-        x4_middle_x = fuzz.interp_membership(self.universe, x4_middle, x[:, 3])
-        x4_long_x = fuzz.interp_membership(self.universe, x4_long, x[:, 3])
+        x4_short_x = fuzz.interp_membership(self.universe, x4_short, self.x[:, 3])
+        x4_middle_x = fuzz.interp_membership(self.universe, x4_middle, self.x[:, 3])
+        x4_long_x = fuzz.interp_membership(self.universe, x4_long, self.x[:, 3])
 
         return [
             (x1_short_x, x1_middle_x, x1_long_x),
@@ -173,12 +171,13 @@ class FuzzyClassifier:
         plt.tight_layout()
         plt.savefig(filename, format='png')
 
-    def plot_confusion_matrix(self, y: np.ndarray, y_pred: np.ndarray, filename: str) -> None:
+    def plot_confusion_matrix(self, y_pred: np.ndarray, filename: str) -> None:
         plt.figure(figsize=(8, 6))
         fig1, ax4 = plt.subplots()
 
-        conf_mat = confusion_matrix(y, y_pred)
-        df_cm = pd.DataFrame(conf_mat, index=['Setosa', 'Versicolor', 'Virginica'], columns=['Setosa', 'Versicolor', 'Virginica'])
+        conf_mat = confusion_matrix(self.y, y_pred)
+        classes = ['Setosa', 'Versicolor', 'Virginica']
+        df_cm = pd.DataFrame(conf_mat, index=classes, columns=classes)
 
         sns.heatmap(df_cm, annot=True)
         plt.ylabel('True label')
