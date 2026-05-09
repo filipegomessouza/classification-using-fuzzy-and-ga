@@ -16,6 +16,7 @@ runner = Runner(x, y, RUN_TIMES)
 runner.run()
 runner.plot_membership_functions('graphics/membership_functions.png')
 runner.plot_confusion_matrix('graphics/confusion_matrix.png')
+runner.plot_best_fitnesses('graphics/best_fitnesses.png')
 
 result_dataframe = pd.DataFrame([runner.get_dataframe_row()])
 
