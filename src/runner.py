@@ -60,8 +60,8 @@ class Runner:
         plt.figure(figsize = (10, 6))
 
         for idx, history in enumerate(self._fitness_histories):
-            cummin_history = np.maximum.accumulate(history)
-            plt.plot(cummin_history, label = f'Run {idx + 1}', alpha = 0.7, linewidth = 1.5)
+            cummax_history = np.maximum.accumulate(history)
+            plt.plot(cummax_history, label = f'Run {idx + 1}', alpha = 0.7, linewidth = 1.5)
 
         plt.xlabel('Iteration')
         plt.ylabel('Best Fitness')
