@@ -3,9 +3,9 @@ from sko.GA import RCGA
 import numpy as np
 
 class GeneticAlgorithm(RCGA):
-    MAX_ITERATIONS = 1000
-    POPULATION_SIZE = 100
-    MUTATION_PROBABILITY = 0.01
+    MAX_ITERATIONS = 10
+    POPULATION_SIZE = 20
+    MUTATION_PROBABILITY = 0.05
     MUTATION_MEAN = 0
     MUTATION_STD = 0.1
 
@@ -50,10 +50,11 @@ class GeneticAlgorithm(RCGA):
             if np.random.random() > self.prob_cros:
                 continue
 
-            alpha = np.random.random()
+            alpha1 = np.random.random()
+            alpha2 = np.random.random()
 
-            child1 = alpha * self.Chrom[i] + (1 - alpha) * self.Chrom[i + 1]
-            child2 = alpha * self.Chrom[i + 1] + (1 - alpha) * self.Chrom[i]
+            child1 = alpha1 * self.Chrom[i] + (1 - alpha1) * self.Chrom[i + 1]
+            child2 = alpha2 * self.Chrom[i] + (1 - alpha2) * self.Chrom[i + 1]
 
             self.Chrom[i] = np.clip(child1, 0, 1)
             self.Chrom[i + 1] = np.clip(child2, 0, 1)
