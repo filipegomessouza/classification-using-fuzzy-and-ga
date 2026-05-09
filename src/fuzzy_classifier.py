@@ -76,7 +76,7 @@ class FuzzyClassifier:
 
         return setosa, versicolor, virginica
 
-    def calculate_membership_degrees(self, membership_functions: List[Tuple[np.ndarray, np.ndarray, np.ndarray]]) -> list:
+    def calculate_membership_degrees(self, membership_functions: List[Tuple[np.ndarray, np.ndarray, np.ndarray]]) -> List[Tuple[np.ndarray, np.ndarray, np.ndarray]]:
         x1_short, x1_middle, x1_long = membership_functions[0]
         x2_short, x2_middle, x2_long = membership_functions[1]
         x3_short, x3_middle, x3_long = membership_functions[2]
